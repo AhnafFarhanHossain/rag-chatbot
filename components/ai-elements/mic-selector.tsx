@@ -117,7 +117,7 @@ export const useAudioDevices = () => {
   }, [loading]);
 
   useEffect(() => {
-    loadDevicesWithoutPermission();
+    void Promise.resolve().then(loadDevicesWithoutPermission);
   }, [loadDevicesWithoutPermission]);
 
   useEffect(() => {

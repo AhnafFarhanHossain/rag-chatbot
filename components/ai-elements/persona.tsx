@@ -278,18 +278,21 @@ export const Persona: FC<PersonaProps> = memo(
 
     // Rive state machine inputs are mutable objects that must be set via direct
     // property assignment — this is the intended Rive API, not a React anti-pattern.
+    const inputsRef = useRef({ listeningInput, thinkingInput, speakingInput, asleepInput });
     useEffect(() => {
-      if (listeningInput) {
-        listeningInput.value = state === "listening";
+      inputsRef.current = { listeningInput, thinkingInput, speakingInput, asleepInput };
+      const inputs = inputsRef.current;
+      if (inputs.listeningInput) {
+        inputs.listeningInput.value = state === "listening";
       }
-      if (thinkingInput) {
-        thinkingInput.value = state === "thinking";
+      if (inputs.thinkingInput) {
+        inputs.thinkingInput.value = state === "thinking";
       }
-      if (speakingInput) {
-        speakingInput.value = state === "speaking";
+      if (inputs.speakingInput) {
+        inputs.speakingInput.value = state === "speaking";
       }
-      if (asleepInput) {
-        asleepInput.value = state === "asleep";
+      if (inputs.asleepInput) {
+        inputs.asleepInput.value = state === "asleep";
       }
     }, [state, listeningInput, thinkingInput, speakingInput, asleepInput]);
 

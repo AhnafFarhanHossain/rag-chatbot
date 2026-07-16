@@ -163,7 +163,7 @@ export const InlineCitationCarouselIndex = ({
       return;
     }
 
-    syncState();
+    void Promise.resolve().then(syncState);
 
     api.on("select", syncState);
 
