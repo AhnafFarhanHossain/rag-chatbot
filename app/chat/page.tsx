@@ -7,17 +7,16 @@ import {
   type PromptInputMessage,
   PromptInputTextarea,
   PromptInputTools,
+  PromptInputSubmit,
 } from "@/components/ai-elements/prompt-input";
-import { useState } from "react";
-import { Fragment } from "react";
+import { useState, Fragment } from "react";
 import { useChat } from "@ai-sdk/react";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
-import { Loader2 } from "lucide-react";
-import { auth } from "@clerk/nextjs/server";
 
 export default function RAGChatBot() {
   const [input, setInput] = useState<string>("");
-  const { messages, sendMessage, status } = useChat();
+  const { messages, sendMessage, status, stop } = useChat();
+  const hasMessages = messages.length > 0;
 
   const handleSubmit = async (message: PromptInputMessage) => {
     if (!message.text) return;
@@ -26,45 +25,72 @@ export default function RAGChatBot() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 relative size-full h-[calc(100vh-5rem)]">
-      <div className="flex flex-col h-full">
-        <Conversation className="h-full">
-          <ConversationContent>
-            {messages.map((message) => (
-              <div key={message.id}>
-                {message.parts.map((part, index) => {
-                  switch (part.type) {
-                    case "text":
-                      return (
-                        <Fragment key={`${message.id}-${index}`}>
-                          <Message from={message.role}>
-                            <MessageContent>
-                              <MessageResponse>{part.text}</MessageResponse>
-                            </MessageContent>
-                          </Message>
-                        </Fragment>
-                      );
-                    default:
-                      return null;
-                  }
-                })}
-                {status === "streaming" && <Loader2 />}
-              </div>
-            ))}
-          </ConversationContent>
-          <ConversationScrollButton />
-        </Conversation>
+    <div className="flex flex-1 flex-col">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4">
+        {hasMessages ? (
+          <Conversation className="flex-1">
+            <ConversationContent>
+              {messages.map((message) => (
+                <div key={message.id} className="space-y-3">
+                  {message.parts.map((part, index) => {
+                    if (part.type !== "text") return null;
+                    return (
+                      <Fragment key={`${message.id}-${index}`}>
+                        <Message from={message.role} className="max-w-full">
+                          <p
+                            className={
+                              "mb-1.5 text-xs font-medium " +
+                              (message.role === "user" ? "text-right" : "text-left") +
+                              " text-muted-foreground"
+                            }
+                          >
+                            {message.role === "user" ? "You" : "Assistant"}
+                          </p>
+                          <MessageContent
+                            className={
+                              "group-[.is-user]:bg-transparent group-[.is-user]:px-0 group-[.is-user]:py-0 group-[.is-user]:rounded-none group-[.is-user]:text-right " +
+                              "group-[.is-assistant]:px-0 group-[.is-assistant]:py-0 group-[.is-assistant]:text-left"
+                            }
+                          >
+                            <MessageResponse>{part.text}</MessageResponse>
+                          </MessageContent>
+                        </Message>
+                      </Fragment>
+                    );
+                  })}
+                </div>
+              ))}
+            </ConversationContent>
+            <ConversationScrollButton />
+          </Conversation>
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+            <div className="max-w-xs space-y-2">
+              <h2 className="text-base font-medium text-foreground">
+                Ask anything about your documents
+              </h2>
+              <p className="text-balance text-sm leading-relaxed text-muted-foreground">
+                Upload a PDF to build your knowledge base, then ask questions and get grounded answers.
+              </p>
+            </div>
+          </div>
+        )}
 
-        <PromptInput onSubmit={handleSubmit} className="mt-4">
-          <PromptInputBody>
-            <PromptInputTextarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              style={{ height: "auto", minHeight: "40px" }}
-            />
-          </PromptInputBody>
-          <PromptInputTools>{/* Model Selector, Web Search, etc. */}</PromptInputTools>
-        </PromptInput>
+        <div className="py-12">
+          <PromptInput onSubmit={handleSubmit}>
+            <PromptInputBody>
+              <PromptInputTextarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask anything..."
+                className="py-12"
+              />
+            </PromptInputBody>
+            <PromptInputTools>
+              <PromptInputSubmit status={status} onStop={stop} />
+            </PromptInputTools>
+          </PromptInput>
+        </div>
       </div>
     </div>
   );
