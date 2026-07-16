@@ -1,16 +1,98 @@
 "use client";
-import {useState} from "react";
-import {processPdfFile} from "@/actions";
+import { useState } from "react";
+import { processPdfFile } from "./actions";
 import { Card, CardContent } from "@/components/ui/card";
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 
 export default function PDFUpload() {
-  return (
-    <div>
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState<{
+    type: "error" | "success";
+    text: string;
+  } | null>(null);
 
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsLoading(true);
+    setMessage(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("pdf", file);
+
+      // Call the server action to process the PDF file
+      const result = await processPdfFile(formData);
+
+      if (result.success) {
+        setMessage({
+          type: "success",
+          text: result.message || "PDF processed successfully.",
+        });
+        event.target.value = ""; // Reset the file input
+      } else {
+        setMessage({
+          type: "error",
+          text: "Failed to process the PDF.",
+        });
+      }
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: "An error occurred while processing the PDF.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen py-12 px-4">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold mb-8 text-center">
+          PDF Upload
+        </h1>
+
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <div className="space-y-4">
+              <Label htmlFor="pdf-upload">Upload PDF file</Label>
+              <Input
+                id="pdf-upload"
+                type="file"
+                accept=".pdf"
+                onChange={handleFileUpload}
+                disabled={isLoading}
+                className="mt-2"
+              />
+              {isLoading && (
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <span className="text-muted-foreground">
+                    Processing PDF...
+                  </span>
+                </div>
+              )}
+              {message && (
+                <Alert
+                  variant={message.type === "error" ? "destructive" : "default"}
+                >
+                  <AlertTitle>
+                    {message.type === "error" ? "Error!" : "Success"}
+                  </AlertTitle>
+                  <AlertDescription>{message.text}</AlertDescription>
+                </Alert>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
-  )
+  );
 }
