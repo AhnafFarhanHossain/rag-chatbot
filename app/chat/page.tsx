@@ -13,6 +13,7 @@ import { Fragment } from "react";
 import { useChat } from "@ai-sdk/react";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { Loader2 } from "lucide-react";
+import { auth } from "@clerk/nextjs/server";
 
 export default function RAGChatBot() {
   const [input, setInput] = useState<string>("");
@@ -25,7 +26,7 @@ export default function RAGChatBot() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-12 relative size-full min-h-screen">
+    <div className="max-w-4xl mx-auto p-6 relative size-full h-[calc(100vh-5rem)]">
       <div className="flex flex-col h-full">
         <Conversation className="h-full">
           <ConversationContent>
